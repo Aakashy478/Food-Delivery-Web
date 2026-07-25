@@ -6,11 +6,11 @@ export const StoreContext = createContext(null);
 const StoreContextProvider = (props) => {
 
     const [cartItems, setCartItems] = useState({});
-    const url = "http://localhost:4000";
+    const url = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
     const [token, setToken] = useState("");
-    const [food_list,setFoodList]=useState([])
+    const [food_list, setFoodList] = useState([])
 
-    const addToCart = async(itemId) => {
+    const addToCart = async (itemId) => {
         if (!cartItems[itemId]) {
             setCartItems((prev) => ({ ...prev, [itemId]: 1 }));
         } else {
@@ -21,10 +21,10 @@ const StoreContextProvider = (props) => {
         }
     }
 
-    const removeFromCart = async(itemId) => {
+    const removeFromCart = async (itemId) => {
         setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] - 1 }));
         if (token) {
-            await axios.post(url + '/api/cart/remove', { itemId }, { headers: { token } }); 
+            await axios.post(url + '/api/cart/remove', { itemId }, { headers: { token } });
         }
     }
 
@@ -45,12 +45,12 @@ const StoreContextProvider = (props) => {
     }
 
     const loadCartData = async (token) => {
-        const response = await axios.get(url + '/api/cart/get', { headers: { token } }); 
+        const response = await axios.get(url + '/api/cart/get', { headers: { token } });
         setCartItems(response.data.cartData);
     }
 
     useEffect(() => {
-      
+
         async function loadData() {
             await fetchFoodList();
             if (localStorage.getItem("token")) {
@@ -59,7 +59,7 @@ const StoreContextProvider = (props) => {
             }
         }
         loadData();
-    },[])
+    }, [])
 
     const contextValue = {
         food_list,
